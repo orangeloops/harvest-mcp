@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "Harvest": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/harvest-mcp",
+        "server.py"
+      ],
+      "env": {
+        "HARVEST_ACCOUNT_ID": "your_harvest_account_id",
+        "HARVEST_ACCESS_TOKEN": "your_harvest_personal_access_token"
+      }
+    }
+  }
+}

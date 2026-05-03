@@ -1,0 +1,118 @@
+[project]
+name = "harvest-mcp"
+version = "0.1.0"
+description = "A MCP server for Harvest time tracking"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastmcp>=3.2.4,<4",
+    "httpx>=0.28.1",
+    "mcp>=1.27.0,<2",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "python-dotenv>=1.2.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.3.0",
+    "pytest-dotenv>=0.5.2",
+    "pytest-httpx>=0.30.0",
+    "ruff>=0.15.10",
+]
+
+[project.scripts]
+harvest-mcp = "core.app:mcp.run"
+
+[build-system]
+requires = ["hatchling>=1.29.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/core", "src/harvest", "src/forecast"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+env_files = [".env.development.local"]
+markers = [
+    "unit: fast offline unit tests",
+    "integration: integration tests against live APIs",
+    "harvest: Harvest integration tests",
+    "forecast: Forecast integration tests",
+]
+testpaths = ["src", "tests"]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.409",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+# Whole codebase runs in ``strict`` mode. A handful of rules are
+# downgraded because they fire systematically on patterns we cannot
+# avoid:
+#   * ``reportUnusedFunction``: every ``@mcp.tool`` decorates a closure
+#     defined inside ``register(mcp)``. The decorator registers it as a
+#     side effect, so pyright's "function not used" check is wrong.
+#   * ``reportUnknown*``: FastMCP middleware/dependency injection and
+#     httpx response payloads expose ``Unknown`` types we can't
+#     reasonably narrow without typing the entire upstream surface.
+#   * ``reportMissingTypeStubs``: third-party libs without bundled stubs.
+typeCheckingMode = "strict"
+include = ["src", "server.py"]
+reportUnusedFunction = "none"
+reportUnknownMemberType = "none"
+reportUnknownVariableType = "none"
+reportUnknownArgumentType = "none"
+reportUnknownParameterType = "none"
+reportMissingTypeStubs = "none"
+# Tests stay outside pyright (covered by ruff + pytest).
+exclude = [
+    "src/**/tests",
+    "**/test_*.py",
+    "**/__pycache__",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [
+    ".agents",
+    "scripts",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "F",      # Pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "SIM",    # flake8-simplify
+    "ANN",    # flake8-annotations
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "ANN401", # dynamically typed expressions (Any) — intentional in some signatures
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are still exempted from the heaviest annotation rules so we can
+# write expressive scenarios without typing every fixture/mock; ``E402``
+# and ``E741`` keep some legacy test idioms working.
+"**/tests/**" = ["ANN", "SIM"]
+"src/**/test_*.py" = ["ANN", "SIM"]
+"test_*.py" = ["ANN", "SIM", "E402", "E741"]
+[tool.ruff.lint.isort]
+known-first-party = ["core", "harvest", "forecast"]
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = 72
+indent-style = "space"
+quote-style = "double"

@@ -1,0 +1,53 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+version_cache.json
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+# Convention: every `.env.*.local` file holds secrets and is never committed.
+# All other `.env*` files (including `.env.production`) are committed.
+.env.development.local
+.env.test.local
+.env.production.local
+.env.release.local
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Type checking / Linting
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+
+# IDEs
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local development
+*.local
+
+# AI assistant artifacts
+.omc/

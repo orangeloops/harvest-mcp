@@ -1,0 +1,12 @@
+"""forecast.modules.users.resources: register all resources on the FastMCP instance."""
+
+from fastmcp import FastMCP
+
+from forecast.modules.users.resources.users_resource import (
+    register as _reg_users_resource,
+)
+
+
+def register(mcp: FastMCP) -> None:
+    """Register all resources on the given FastMCP instance."""
+    _reg_users_resource(mcp)
